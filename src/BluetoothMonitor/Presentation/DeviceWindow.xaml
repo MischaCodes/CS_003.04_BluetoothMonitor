@@ -1,0 +1,23 @@
+﻿<Window x:Class="BluetoothMonitor.Presentation.DeviceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gerät" SizeToContent="Height" Width="300" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True"
+        KeyDown="Window_KeyDown">
+    <!-- Drittes kleines Fenster im Stil des Hauptfensters: Einzelheiten zu dem Gerät, auf das geklickt wurde. -->
+    <Border x:Name="Root" CornerRadius="10" Background="#E0141C26" Padding="9" MouseLeftButtonDown="Root_MouseLeftButtonDown">
+        <StackPanel>
+            <Grid>
+                <TextBlock Text="GERÄT" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Effect="{StaticResource TextShadow}"/>
+                <Button Content="✕" Style="{StaticResource FlatButton}" Padding="7,1" FontSize="10" HorizontalAlignment="Right" Click="Close_Click"/>
+            </Grid>
+            <Border Background="{StaticResource Card}" CornerRadius="7" Padding="8,5" Margin="0,5,0,0">
+                <StackPanel>
+                    <TextBlock x:Name="NameText" Foreground="{StaticResource Fg}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <StackPanel x:Name="Fields" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 namespace BluetoothMonitor.Infrastructure;
 
@@ -60,6 +60,25 @@ internal static class BluetoothBattery
             // Ohne Konfigurationsmanager gibt es keinen Akkustand.
         }
         return null;
+    }
+
+    /// <summary>Alle Geräteknoten (Instanzkennungen), die zu dieser Bluetooth-Adresse gehören; daraus lassen sich die Dienste ablesen.</summary>
+    public static List<string> InstanceIdsFor(string address)
+    {
+        var result = new List<string>();
+        try
+        {
+            var hex = address.Replace(":", "").ToUpperInvariant();
+            foreach (var enumerator in new[] { "BTHENUM", "BTHLE", "BTHLEDEVICE" })
+            {
+                result.AddRange(InstanceIds(enumerator).Where(i => i.Contains(hex, StringComparison.OrdinalIgnoreCase)));
+            }
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or SEHException)
+        {
+            // Ohne Konfigurationsmanager keine Dienstliste.
+        }
+        return result;
     }
 
     private static List<string> InstanceIds(string enumerator)

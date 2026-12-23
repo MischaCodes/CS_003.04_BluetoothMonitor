@@ -115,6 +115,7 @@ public partial class MainWindow : Window
         ConnectedValue.Text = state.RadioOn is null ? "–" : connected.ToString();
         PairedValue.Text = state.RadioOn is null ? "–" : state.Devices.Count.ToString();
         ShowDevices(state);
+        _deviceWindow?.Refresh(state);
     }
 
     /// <summary>Zeichnet die Geräteliste: Punkt (grün = verbunden), Name, rechts der Akkustand (farbig).</summary>
@@ -123,7 +124,14 @@ public partial class MainWindow : Window
         DeviceList.Children.Clear();
         foreach (var d in state.Devices)
         {
-            var row = new Grid { Margin = new Thickness(0, 1, 0, 1), ToolTip = d.Kind.Length > 0 ? $"{d.Kind} · {d.Address}" : d.Address };
+            var row = new Grid
+            {
+                Margin = new Thickness(0, 1, 0, 1), Cursor = Cursors.Hand, Background = Brushes.Transparent,
+                ToolTip = (d.Kind.Length > 0 ? $"{d.Kind} · {d.Address}" : d.Address) + "\nKlicken für Einzelheiten"
+            };
+            var device = d;
+            // Klick öffnet die Einzelheiten; er darf das Fenster nicht verschieben.
+            row.MouseLeftButtonDown += (_, e) => { e.Handled = true; ShowDeviceDetails(device); };
             // Bei ausgeschaltetem Funkmodul sind alle Geräte getrennt: dann gedämpft darstellen.
             var live = d.Connected && state.RadioOn == true;
             row.Children.Add(new TextBlock
@@ -213,11 +221,48 @@ public partial class MainWindow : Window
         var window = new NearbyWindow { Topmost = Topmost };
         _nearby = window;
         window.Closed += (_, _) => _nearby = null;
-        var area = SystemParameters.WorkArea;
-        window.WindowStartupLocation = WindowStartupLocation.Manual;
-        window.Left = Left - window.Width - 6 >= area.Left ? Left - window.Width - 6 : Math.Min(Left + ActualWidth + 6, area.Right - window.Width);
-        window.Top = Math.Max(area.Top, Math.Min(Top, area.Bottom - 200));
+        PlaceBeside(window, avoid: _deviceWindow);
         window.Show();
+    }
+
+    /// <summary>Das Fenster mit den Einzelheiten zu einem Gerät, solange es offen ist.</summary>
+    private DeviceWindow? _deviceWindow;
+
+    /// <summary>Zeigt die Einzelheiten eines Geräts neben dem Hauptfenster; ein zweiter Klick auf dasselbe Gerät schließt sie wieder.</summary>
+    private void ShowDeviceDetails(BtDevice device)
+    {
+        if (_deviceWindow is { } open)
+        {
+            if (open.Address == device.Address)
+            {
+                open.Close();
+                return;
+            }
+            open.ShowDevice(device, _state.RadioOn == true);
+            return;
+        }
+        var window = new DeviceWindow(device) { Topmost = Topmost };
+        window.ShowDevice(device, _state.RadioOn == true);
+        _deviceWindow = window;
+        window.Closed += (_, _) => _deviceWindow = null;
+        PlaceBeside(window, avoid: _nearby);
+        window.Show();
+    }
+
+    /// <summary>Setzt ein Nebenfenster links neben das Hauptfenster (sonst rechts); liegt dort schon <paramref name="avoid"/>, auf die andere Seite.</summary>
+    private void PlaceBeside(Window window, Window? avoid)
+    {
+        var area = SystemParameters.WorkArea;
+        var left = Left - window.Width - 6;
+        var right = Math.Min(Left + ActualWidth + 6, area.Right - window.Width);
+        var preferLeft = left >= area.Left;
+        if (avoid is not null && Math.Abs(avoid.Left - left) < 2)
+        {
+            preferLeft = false;
+        }
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = preferLeft ? left : right;
+        window.Top = Math.Max(area.Top, Math.Min(Top, area.Bottom - 200));
     }
 
     /// <summary>Platziert das Fenster wieder oben rechts.</summary>
@@ -257,6 +302,20 @@ public partial class MainWindow : Window
             new NearbyDevice("11:22:33:44:55:66", "JBL Flip 6", false, -68, false),
             new NearbyDevice("11:22:33:44:55:77", "", false, -84, true),
         });
+        await Task.Delay(500);
+        window.UpdateLayout();
+        SaveImage((FrameworkElement)window.Content, file);
+        window.Close();
+    }
+
+    /// <summary>Zeigt im Bildmodus zusätzlich die Einzelheiten eines Beispielgeräts und speichert sie als Bild.</summary>
+    public async Task SaveDeviceSnapshotAsync(string file)
+    {
+        var device = new BtDevice("AA:BB:CC:00:00:01", "WH-1000XM5", true, 82, "Audio", DateTime.Now.AddMinutes(-37));
+        var window = new DeviceWindow(device, new BtDetails("Klassisch + Low Energy", "Audio/Video – Kopfhörer",
+            ["Audio-Wiedergabe (A2DP)", "Fernbedienung (AVRCP)", "Freisprechen (HFP)", "Akku-Dienst"]));
+        window.ShowDevice(device, true);
+        window.Show();
         await Task.Delay(500);
         window.UpdateLayout();
         SaveImage((FrameworkElement)window.Content, file);

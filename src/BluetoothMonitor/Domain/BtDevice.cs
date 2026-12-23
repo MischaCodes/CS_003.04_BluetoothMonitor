@@ -5,8 +5,19 @@
 /// <param name="Name">Name des Geräts; leer, wenn Windows keinen kennt.</param>
 /// <param name="Connected">Wahr, wenn das Gerät gerade verbunden ist.</param>
 /// <param name="Battery">Akkustand in Prozent; null, wenn das Gerät keinen meldet.</param>
-/// <param name="Kind">Art des Geräts („Kopfhörer“, „Maus“ …) oder leer.</param>
-public sealed record BtDevice(string Address, string Name, bool Connected, int? Battery, string Kind);
+/// <param name="Kind">Art des Geräts („Audio“, „Eingabe“ …) oder leer.</param>
+/// <param name="ConnectedSince">Seit wann das Programm das Gerät als verbunden beobachtet; null, wenn nicht verbunden.</param>
+public sealed record BtDevice(string Address, string Name, bool Connected, int? Battery, string Kind, DateTime? ConnectedSince = null);
+
+/// <summary>Zusatzangaben zu einem Gerät, die erst beim Öffnen der Details gelesen werden.</summary>
+/// <param name="Protocols">„Klassisch“, „Low Energy“ oder beides.</param>
+/// <param name="Class">Geräteklasse mit Unterart, z. B. „Audio/Video – Kopfhörer“; leer, wenn unbekannt.</param>
+/// <param name="Services">Namen der Dienste (Profile), die Windows für das Gerät eingerichtet hat.</param>
+public sealed record BtDetails(string Protocols, string Class, IReadOnlyList<string> Services)
+{
+    /// <summary>Platzhalter, solange die Angaben noch geladen werden oder nicht lesbar waren.</summary>
+    public static BtDetails None { get; } = new("", "", Array.Empty<string>());
+}
 
 /// <summary>Ein Gerät aus der Funksuche (gekoppelt oder fremd).</summary>
 /// <param name="Address">Bluetooth-Adresse.</param>

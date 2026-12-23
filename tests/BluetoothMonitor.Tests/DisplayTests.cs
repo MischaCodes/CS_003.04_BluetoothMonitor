@@ -95,4 +95,31 @@ public class DisplayTests
         Assert.Equal("Audio", PairedDevices.KindOf(4));
         Assert.Equal("", PairedDevices.KindOf(31));
     }
+
+    [Fact]
+    // Dienste kommen aus den Instanzkennungen der Geräteknoten; doppelte und unbekannte fallen weg.
+    public void Dienste_aus_Instanzkennungen()
+    {
+        var ids = new[]
+        {
+            @"BTHENUM\{0000110B-0000-1000-8000-00805F9B34FB}_VID&0001\7&1&0&4142EFE2F35C_C00000000",
+            @"BTHENUM\{0000110B-0000-1000-8000-00805F9B34FB}_LOCALMFG&0002\7&1&0&4142EFE2F35C_C00000000",
+            @"BTHENUM\{0000111E-0000-1000-8000-00805F9B34FB}_VID&0001\7&1&0&4142EFE2F35C_C00000000",
+            @"BTHENUM\{0000FFFF-0000-1000-8000-00805F9B34FB}_VID&0001\x",
+            @"BTHENUM\DEV_4142EFE2F35C\7&1F84D81B&0&BLUETOOTHDEVICE_4142EFE2F35C",
+        };
+        Assert.Equal(["Audio-Wiedergabe (A2DP)", "Freisprechen (HFP)"], BtDisplay.ServicesFrom(ids));
+    }
+
+    [Fact]
+    public void Klasse_und_Dauer()
+    {
+        Assert.Equal("Audio/Video – Kopfhörer", BtDisplay.ClassText(4, 6));
+        Assert.Equal("Audio/Video", BtDisplay.ClassText(4, 99));
+        Assert.Equal("Eingabegerät", BtDisplay.ClassText(5, 2));
+        Assert.Equal("", BtDisplay.ClassText(31, 0));
+        Assert.Equal("wenige Sekunden", BtDisplay.Duration(TimeSpan.FromSeconds(20)));
+        Assert.Equal("12 min", BtDisplay.Duration(TimeSpan.FromMinutes(12.5)));
+        Assert.Equal("2 h 05 min", BtDisplay.Duration(TimeSpan.FromMinutes(125)));
+    }
 }

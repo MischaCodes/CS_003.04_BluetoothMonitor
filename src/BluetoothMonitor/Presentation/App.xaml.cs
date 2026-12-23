@@ -5,7 +5,7 @@ namespace BluetoothMonitor.Presentation;
 
 /// <summary>
 /// Einstiegspunkt der Anwendung. Das Programm läuft nur einmal (Singleton); ein zweiter Start holt das Fenster nach vorn.
-/// Prüfmodus: <c>--snapshot &lt;Datei.png&gt; [--demo] [--nearby &lt;Datei.png&gt;]</c> öffnet das Fenster, speichert es nach wenigen Sekunden als Bild und
+/// Prüfmodus: <c>--snapshot &lt;Datei.png&gt; [--demo] [--nearby &lt;Datei.png&gt;] [--device &lt;Datei.png&gt;]</c> öffnet das Fenster, speichert es nach wenigen Sekunden als Bild und
 /// beendet das Programm (ohne Einzelinstanz-Prüfung). Mit <c>--demo</c> zeigt es feste Beispielwerte.
 /// </summary>
 public partial class App : System.Windows.Application
@@ -44,16 +44,21 @@ public partial class App : System.Windows.Application
                 window.ShowDemo();
             }
             var nearbyFile = ArgumentAfter(e.Args, "--nearby");
-            _ = SnapshotsAsync(window, snapshot, nearbyFile);
+            var deviceFile = ArgumentAfter(e.Args, "--device");
+            _ = SnapshotsAsync(window, snapshot, nearbyFile, deviceFile);
         }
     }
 
     /// <summary>Speichert die Bilder: erst die Geräteliste (falls verlangt, mit Beispielwerten), dann das Hauptfenster (beendet das Programm).</summary>
-    private static async Task SnapshotsAsync(MainWindow window, string file, string? nearbyFile)
+    private static async Task SnapshotsAsync(MainWindow window, string file, string? nearbyFile, string? deviceFile)
     {
         if (nearbyFile is not null)
         {
             await window.SaveNearbySnapshotAsync(nearbyFile);
+        }
+        if (deviceFile is not null)
+        {
+            await window.SaveDeviceSnapshotAsync(deviceFile);
         }
         await window.SaveSnapshotAsync(file);
     }

@@ -13,6 +13,9 @@ public sealed class BluetoothService : IDisposable
     private BtState? _last;
     private List<BtDevice>? _lastDevices;
 
+    /// <summary>Seit wann ein Gerät als verbunden beobachtet wird (Adresse → Zeitpunkt).</summary>
+    private readonly Dictionary<string, DateTime> _since = new();
+
     /// <summary>Neuer Stand; kommt aus einem Hintergrund-Thread.</summary>
     public event Action<BtState>? Updated;
 
@@ -47,7 +50,16 @@ public sealed class BluetoothService : IDisposable
             devices = _lastDevices ?? new List<BtDevice>();
         }
         _lastDevices = devices;
-        var state = new BtState(radio, BtDisplay.Sort(devices));
+        // Zeitpunkt merken, ab dem ein Gerät verbunden ist; beim Trennen vergessen.
+        foreach (var gone in _since.Keys.Where(a => !devices.Any(d => d.Address == a && d.Connected)).ToList())
+        {
+            _since.Remove(gone);
+        }
+        foreach (var d in devices.Where(d => d.Connected && !_since.ContainsKey(d.Address)))
+        {
+            _since[d.Address] = DateTime.Now;
+        }
+        var state = new BtState(radio, BtDisplay.Sort(devices.Select(d => d with { ConnectedSince = _since.TryGetValue(d.Address, out var t) ? t : null })));
         foreach (var line in BtDisplay.Changes(_last, state))
         {
             Storage.AppendLog(line);
