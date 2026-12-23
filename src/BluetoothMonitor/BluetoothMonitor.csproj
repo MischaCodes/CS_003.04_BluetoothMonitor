@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Grundeinstellungen: kleine WPF-Anwendung für .NET 9 unter Windows (nur Bluetooth-Anzeige). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <!-- Nullable-Prüfung und implizite Usings (System, System.IO, System.Linq ...) einschalten. -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>BluetoothMonitor</RootNamespace>
+    <AssemblyName>BluetoothMonitor</AssemblyName>
+    <Version>0.1.0</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- App.xaml liegt im Ordner Presentation (Schichtenmodell) und wird deshalb nicht automatisch als
+       Anwendungsdefinition erkannt: hier explizit festlegen. -->
+  <ItemGroup>
+    <Page Remove="Presentation\App.xaml" />
+    <ApplicationDefinition Include="Presentation\App.xaml" />
+  </ItemGroup>
+
+  <!-- Das Symbol zusätzlich in die Anwendung einbetten, damit das Fenster es als Taskleistensymbol verwendet. -->
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+</Project>

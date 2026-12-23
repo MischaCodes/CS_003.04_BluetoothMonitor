@@ -1,0 +1,23 @@
+﻿<Window x:Class="BluetoothMonitor.Presentation.NearbyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Geräte in der Nähe" SizeToContent="Height" Width="300" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True"
+        Loaded="Window_Loaded" Closed="Window_Closed" KeyDown="Window_KeyDown">
+    <!-- Zweites kleines Fenster im Stil des Hauptfensters: Liste der gehörten Bluetooth-Geräte, stärkstes Signal zuerst. -->
+    <Border x:Name="Root" CornerRadius="10" Background="#E0141C26" Padding="9" MouseLeftButtonDown="Root_MouseLeftButtonDown">
+        <StackPanel>
+            <Grid>
+                <TextBlock Text="GERÄTE IN DER NÄHE" Foreground="{StaticResource Muted}" FontSize="11" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Effect="{StaticResource TextShadow}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="RescanButton" Content="Neu suchen" Style="{StaticResource FlatButton}" Padding="8,1" FontSize="10" Click="Rescan_Click"/>
+                    <Button Content="✕" Style="{StaticResource FlatButton}" Padding="7,1" FontSize="10" Margin="4,0,0,0" Click="Close_Click"/>
+                </StackPanel>
+            </Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="420" Margin="0,5,0,0">
+                <StackPanel x:Name="List"/>
+            </ScrollViewer>
+        </StackPanel>
+    </Border>
+</Window>
