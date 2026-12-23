@@ -18,7 +18,7 @@ rahmenlos, halbtransparent und immer sichtbar.
 | Fenster | mit der Maus verschiebbar; „Immer sichtbar“ und Position werden gemerkt (Rechtsklick für das Menü) |
 
 Das Programm fragt alle fünf Sekunden ab, braucht **keine Administratorrechte** und läuft nur einmal (ein zweiter Start holt das
-Fenster nach vorn). Der Akkustand stammt aus der Geräteeigenschaft „Akku in Prozent“ (`DEVPKEY_Bluetooth_Battery`); Windows legt sie nur an, wenn das Gerät den Akku meldet (Kopfhörer über HFP, viele BLE-Mäuse und -Tastaturen). Ohne sie bleibt die Anzeige leer, so auch in Windows selbst.
+Fenster nach vorn). Der Akkustand stammt aus den Geräteknoten: `DEVPKEY_Bluetooth_Battery` (`{104EA319-…-BBAA} 2`, Mäuse, Tastaturen, BLE-Geräte) und bei klassischen Headsets die gleichnamige Eigenschaft `{104EA319-…-BBE5} 2` am Knoten „Hands-Free AG“ (HFP, so beim G2). Windows legt sie nur an, wenn das Gerät den Akku meldet; ohne sie bleibt die Anzeige leer, so auch in Windows selbst.
 Meldet Windows nicht rechtzeitig, bleibt der letzte Stand stehen (ein Aussetzer gilt nicht als „alles entkoppelt“).
 
 ## Aufbau
