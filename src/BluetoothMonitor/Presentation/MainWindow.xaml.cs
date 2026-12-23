@@ -69,10 +69,12 @@ public partial class MainWindow : Window
         Top = area.Top + 20;
     }
 
-    /// <summary>Merkt die Position und beendet die Überwachung.</summary>
+    /// <summary>Merkt die Position, schließt die Nebenfenster (sonst liefe das Programm mit ihnen weiter) und beendet die Überwachung.</summary>
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
         Storage.SaveWindow(Left, Top, Topmost);
+        _deviceWindow?.Close();
+        _nearby?.Close();
         _service.Dispose();
     }
 
