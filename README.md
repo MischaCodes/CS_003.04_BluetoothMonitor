@@ -46,4 +46,4 @@ Daten: `%MWG_DATASPACE%\CS_003.04_BluetoothMonitor` (ohne die Variable `D:\Datas
 ## Prüfen
 
 * `dotnet test tests/BluetoothMonitor.Tests` – Tests der Domänenlogik.
-* `BluetoothMonitor.exe --snapshot <datei.png> [--demo] [--nearby <datei.png>]` – speichert das Fenster als Bild und beendet sich (mit `--demo` mit Beispielwerten; `--nearby` speichert zusätzlich die Liste der Geräte in der Nähe mit Beispielwerten).
+* `BluetoothMonitor.exe --snapshot <datei.png> [--demo] [--nearby <datei.png>] [--device <datei.png>]` – speichert das Fenster als Bild und beendet sich (mit `--demo` mit Beispielwerten; `--nearby` und `--device` speichern zusätzlich die Fenster „Geräte in der Nähe“ und „Gerät“ mit Beispielwerten).
